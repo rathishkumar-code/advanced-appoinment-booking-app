@@ -4,3 +4,5 @@ Flask-Login
 Flask-Bcrypt
 Flask-SocketIO
 PyMySQL
+gunicorn
+eventlet
