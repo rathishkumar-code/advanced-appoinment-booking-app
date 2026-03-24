@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}User Dashboard{% endblock %}
+{% block content %}
+<h2>Patient Dashboard</h2>
+<p>Welcome, {{ current_user.username }}!</p>
+<hr>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">Recent Notifications</div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                {% set notifs = current_user.notifications.all() | sort(attribute='created_at', reverse=True) %}
+                {% for n in notifs[:3] %}
+                    <li class="list-group-item">{{ n.message }} <small class="text-muted float-end">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</small></li>
+                {% else %}
+                    <li class="list-group-item">No new notifications.</li>
+                {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">My Upcoming Appointments</div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Provider</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Queue #</th>
+                            <th>Wait Time</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set active_apts = current_user.appointments.all() | rejectattr('status', 'equalto', 'Cancelled') | list %}
+                        {% for apt in active_apts %}
+                        <tr>
+                            <td>{{ apt.provider.name }}</td>
+                            <td>{{ apt.date }}</td>
+                            <td>{{ apt.time_slot }}</td>
+                            <td>
+                                {% if apt.status == 'Booked' %}
+                                    <span class="badge bg-primary">Booked</span>
+                                {% else %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ apt.queue_token.queue_number if apt.queue_token else 'N/A' }}</td>
+                            <td>{{ apt.queue_token.estimated_wait_time ~ ' min' if apt.queue_token and apt.status == 'Booked' else '-' }}</td>
+                            <td>
+                                {% if apt.status == 'Booked' %}
+                                    <form action="{{ url_for('appointment.cancel', appointment_id=apt.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Cancel appointment?');">Cancel</button>
+                                    </form>
+                                    {% if apt.payment and apt.payment.status == 'Paid' %}
+                                        <span class="badge bg-success">Paid</span>
+                                    {% else %}
+                                        <a href="{{ url_for('payment.pay', appointment_id=apt.id) }}" class="btn btn-sm btn-warning">Pay</a>
+                                    {% endif %}
+                                    
+                                    <!-- Leave Review Modal Trigger -->
+                                    <button type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="modal" data-bs-target="#reviewModal{{ apt.id }}">
+                                        Consulted? Review
+                                    </button>
+                                {% elif apt.status == 'Completed' and apt.review %}
+                                    <small class="text-muted">⭐ {{ apt.review.rating }}/5 left</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7">No upcoming appointments.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4 text-center">
+            <div class="card-body">
+                <h5>Book Appointment</h5>
+                <p>Schedule a new visit</p>
+                <a href="{{ url_for('appointment.list_providers') }}" class="btn btn-primary">Book Now</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals (Placed outside DOM structures to prevent underlying flickering and background z-index issues) -->
+{% for apt in current_user.appointments.all() %}
+    {% if apt.status == 'Booked' %}
+        <div class="modal fade" id="reviewModal{{ apt.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-info text-white">
+                        <h5 class="modal-title">Consultation Feedback</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form action="{{ url_for('appointment.review', appointment_id=apt.id) }}" method="POST">
+                    <div class="modal-body text-start">
+                        <p>How was your consultation with {{ apt.provider.name }}?</p>
+                        <div class="mb-3">
+                            <label class="form-label">Star Rating</label>
+                            <select name="rating" class="form-select" required>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Good</option>
+                                <option value="3">⭐⭐⭐ Average</option>
+                                <option value="2">⭐⭐ Poor</option>
+                                <option value="1">⭐ Terrible</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Feedback (Optional)</label>
+                            <textarea name="feedback" class="form-control" rows="3" placeholder="Tell us how we did..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-info text-white">Submit Review & Finish</button>
+                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script>
+    var socket = io();
+    socket.on('queue_updated', function(data) {
+        console.log("Queue updated. Refresh page manually to view."); // Replaced auto-reload to avoid abruptly interrupting user interactions
+    });
+</script>
+{% endblock %}

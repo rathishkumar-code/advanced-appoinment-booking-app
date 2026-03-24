@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5 mt-5">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">Mock Payment Gateway</div>
+            <div class="card-body">
+                <h5>Appointment with {{ appointment.provider.name }}</h5>
+                <p>Date: {{ appointment.date }} at {{ appointment.time_slot }}</p>
+                <hr>
+                <h3 class="text-center text-primary mb-4">Total: ${{ "%.2f"|format(amount) }}</h3>
+                <form method="POST" action="{{ url_for('payment.pay', appointment_id=appointment.id) }}">
+                    <div class="mb-3">
+                        <label>Card Number (Mock)</label>
+                        <input type="text" class="form-control" value="**** **** **** 1234" disabled>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 btn-lg">Complete Payment</button>
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Appointment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center mt-5">
+        <h1 class="display-4">Welcome to Smart Appointments</h1>
+        <p class="lead mt-3">Advanced appointment booking with smart scheduling, queue management, and real-time updates.</p>
+        <div class="mt-4">
+            <a href="{{ url_for('appointment.list_providers') }}" class="btn btn-primary btn-lg mx-2">Book an Appointment</a>
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary btn-lg mx-2">Go to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Providers{% endblock %}
+{% block content %}
+<h2>Available Providers</h2>
+<div class="row mt-4">
+    {% for provider in providers %}
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ provider.name }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ provider.specialization }}</h6>
+                <p class="card-text">Book consultation and get an instant queue token.</p>
+                <a href="{{ url_for('appointment.book', provider_id=provider.id) }}" class="btn btn-outline-primary mt-auto">View Slots</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p>No providers available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

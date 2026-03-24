@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Provider Dashboard{% endblock %}
+{% block content %}
+<h2>Provider Dashboard</h2>
+<p>Welcome, Dr. {{ current_user.provider_profile.name if current_user.provider_profile else current_user.username }}!</p>
+<hr>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                <h5>Schedule Management</h5>
+                <p>Manage your availability</p>
+                <a href="#" class="btn btn-outline-primary">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                <h5>Today's Appointments</h5>
+                <p>View and update patients</p>
+                <a href="#" class="btn btn-primary">View</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

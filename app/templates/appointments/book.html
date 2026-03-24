@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+<h2>Book Appointment with {{ provider.name }}</h2>
+<p class="text-muted">{{ provider.specialization }}</p>
+
+<div class="row mt-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('appointment.book', provider_id=provider.id) }}">
+                    <div class="mb-3">
+                        <label class="fw-bold">Select Date</label>
+                        <input type="date" name="date" class="form-control" value="{{ target_date }}" onchange="this.form.submit()">
+                    </div>
+                </form>
+                
+                <form method="POST" action="{{ url_for('appointment.book', provider_id=provider.id) }}">
+                    <input type="hidden" name="date" value="{{ target_date }}">
+                    <div class="mb-3">
+                        <label class="fw-bold">Available Slots</label>
+                        <select name="time_slot" class="form-control" required {% if not slots %}disabled{% endif %}>
+                            {% for slot in slots %}
+                                <option value="{{ slot }}">{{ slot }} {% if slot == recommended %}⭐ (Recommended){% endif %}</option>
+                            {% else %}
+                                <option value="" disabled selected>No slots available for this date</option>
+                            {% endfor %}
+                        </select>
+                        {% if recommended %}
+                            <small class="text-success mt-2 d-block"><i class="fw-bold">Smart Recommendation:</i> {{ recommended }} is structurally optimal.</small>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" {% if not slots %}disabled{% endif %}>Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script>
+    var socket = io();
+    socket.on('slots_updated', function(data) {
+        if(data.provider_id == {{ provider.id }} && data.date == "{{ target_date }}") {
+            alert("A slot was just updated by another user. Reloading available slots...");
+            setTimeout(function() { window.location.reload(); }, 1000);
+        }
+    });
+</script>
+{% endblock %}

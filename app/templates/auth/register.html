@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card mt-5">
+            <div class="card-header bg-success text-white">Create an Account</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <div class="mb-3">
+                        <label>Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Role</label>
+                        <select name="role" class="form-control" id="roleSelect" onchange="toggleProviderFields()">
+                            <option value="User">Patient/User</option>
+                            <option value="Provider">Doctor/Provider</option>
+                        </select>
+                    </div>
+                    <div id="providerFields" style="display: none;">
+                        <hr>
+                        <h5>Provider Details</h5>
+                        <div class="mb-3">
+                            <label>Full Name</label>
+                            <input type="text" name="name" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label>Specialization</label>
+                            <input type="text" name="specialization" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function toggleProviderFields() {
+    var role = document.getElementById('roleSelect').value;
+    var pf = document.getElementById('providerFields');
+    if (role === 'Provider') {
+        pf.style.display = 'block';
+    } else {
+        pf.style.display = 'none';
+        var inputs = pf.querySelectorAll('input');
+        inputs.forEach(function(i) { i.value = ''; });
+    }
+}
+</script>
+{% endblock %}
